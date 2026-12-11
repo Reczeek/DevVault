@@ -1,13 +1,14 @@
 import sys
 
-projects = []
+projects = {}
 
 def show_menu():
     print(f'=== DevVault ===')
     print(f'1. Dodaj projekt')
     print(f'2. Zobacz projekty')
-    print(f'3. Usuń projekt')
-    print(f'4. Wyjdź')
+    print(f'3. Edytuj projekt')
+    print(f'4. Usuń projekt')
+    print(f'5. Wyjdź')
 
 def get_choice(ile):
     while True: 
@@ -20,43 +21,60 @@ def get_choice(ile):
         except ValueError:
             print(f'Podaj poprawne dane!')
 
-def validate_project_name(projects, name):
+def validate_project_name(projects, name, choice=None):
     name = name.strip()
     if len(name) == 0 or len(name) > 50:
-        raise ValueError
-    if name not in projects:
-        return name 
-    raise TypeError
+        raise ValueError("Niepoprawna długość nazwy")
+    if name in projects:
+        if choice is not None and name == list(projects.keys())[choice - 1]:
+            return name
+        raise ValueError("Nazwa jest zajęta")
+    return name
 
 def add_project(projects):
     while True:
         try:
             name = input()
             name = validate_project_name(projects, name)
-            projects.append(name)
+            projects[name] = []
             print(f'Dodano projekt!')
             break
         except ValueError:
-            print('Niepoprawne dane!')
-        except TypeError:
-            print(f'Nazwa zajęta!')
+            print('Niepoprawne dane lub zajęta nazwa!')
 
 def show_projects(projects):
     if len(projects) == 0:
         print(f'Brak projektów')
-        return 0
+        return
     else:
-        for i, p in enumerate(projects, start=1):
-            print(f'{i}. {p}')
+        for i, name in enumerate(projects.keys(), start=1):
+            print(f'{i}. {name}')
 
 def delete_project(projects):
     wynik = show_projects(projects)
-    if wynik == 0:
-        return 0
+    if wynik == None:
+        return
     choice = get_choice(len(projects))
-    projects.pop(choice - 1)
+    name = list(projects.keys())[choice - 1]
+    projects.pop(name)
     print(f'Usunięto projekt!')
 
+def edit_project(projects):
+    show_projects(projects)
+    if len(projects) == 0:
+        return
+    choice = get_choice(len(projects))
+    while True:
+        try:
+            name = input()
+            name = validate_project_name(projects, name, choice)
+            old_name = list(projects.keys())[choice - 1]
+            tasks = projects.pop(old_name)
+            projects[name] = tasks
+            print('Nazwa zmieniona!')
+            return
+        except ValueError:
+            print('Niepoprawne dane lub zajęta nazwa!')
 
 def menu_choice(choice, projects):
     if choice == 1:
@@ -64,6 +82,8 @@ def menu_choice(choice, projects):
     elif choice == 2:
         show_projects(projects)
     elif choice == 3:
+        edit_project(projects)
+    elif choice == 4:
         delete_project(projects)
     else:
         sys.exit()
@@ -71,5 +91,5 @@ def menu_choice(choice, projects):
 def main():
     while True:
         show_menu()
-        choice = get_choice(4)
+        choice = get_choice(5)
         menu_choice(choice, projects)
