@@ -31,6 +31,16 @@ def validate_project_name(projects, name, choice=None):
         raise ValueError("Nazwa jest zajęta")
     return name
 
+def validate_name():
+    while True:
+        try:
+            name = input()
+            if len(name) == 0 or len(name) > 50:
+                raise ValueError("Niepoprawna długość nazwy")
+            return name
+        except:
+            print("Napotkano błąd")
+
 def add_project(projects):
     while True:
         try:
@@ -45,7 +55,7 @@ def add_project(projects):
 def show_projects(projects):
     if len(projects) == 0:
         print(f'Brak projektów')
-        return
+        return None
     else:
         for i, name in enumerate(projects.keys(), start=1):
             print(f'{i}. {name}')
@@ -76,6 +86,25 @@ def edit_project(projects):
         except ValueError:
             print('Niepoprawne dane lub zajęta nazwa!')
 
+def add_task(projects):
+    if show_projects(projects) == None:
+        return
+    choice = get_choice(len(projects))
+    task = validate_name()
+    project = list(projects.keys())[choice - 1]
+    d =  {"name": task, "status": "TODO"}
+    projects[project].append(d)
+
+def show_tasks(projects):
+    show_projects(projects)
+    project = list(projects.keys())[choice - 1]
+    choice = get_choice(len(projects))
+    if len(projects[project]) == 0:
+        print(f'Brak zadań!')
+    else:
+        for i, dane in enumerate(projects[project], start=1):
+            print(f'{i}. {dane["name"]} --> {dane["status"]}')
+
 def menu_choice(choice, projects):
     if choice == 1:
         add_project(projects)
@@ -85,11 +114,15 @@ def menu_choice(choice, projects):
         edit_project(projects)
     elif choice == 4:
         delete_project(projects)
+    elif choice == 5:
+        add_task(projects)
+    elif choice == 6:
+        show_tasks(projects)
     else:
         sys.exit()
 
 def main():
     while True:
         show_menu()
-        choice = get_choice(5)
+        choice = get_choice(7)
         menu_choice(choice, projects)
